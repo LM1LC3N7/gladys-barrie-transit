@@ -166,5 +166,11 @@
     "file": "src/api/realtime.js",
     "from": "if (buffer.length === 0) throw new GtfsRealtimeDecodeError('empty feed');",
     "to": ""
+  },
+  {
+    "name": "the localized title is read as a plain text",
+    "file": "src/widgets/index.js",
+    "from": "name !== null && typeof name === 'object'",
+    "to": "false"
   }
 ]
