@@ -1,6 +1,6 @@
 {
   "name": "gladys-barrie-transit",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "Gladys Assistant external integration for the buses of Barrie (Ontario): next departures in real time and the status of the main routes, from the City of Barrie open GTFS feeds. Unofficial.",
   "type": "module",
