@@ -1,0 +1,20 @@
+{
+ "generated": "2026-12-10",
+ "source": "https://www.myridebarrie.ca/gtfs/google_transit.zip",
+ "terms": "https://www.barrie.ca/services-payments/transportation-parking/barrie-transit/barrie-gtfs",
+ "routes": {
+  "10": "10",
+  "11": "11",
+  "100": "100",
+  "101": "101",
+  "400": "400",
+  "2A": "2A",
+  "2B": "2B",
+  "7A": "7A",
+  "7B": "7B",
+  "8A": "8A",
+  "8B": "8B",
+  "12A": "12A",
+  "12B": "12B"
+ }
+}

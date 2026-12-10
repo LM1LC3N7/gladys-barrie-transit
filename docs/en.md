@@ -1,61 +1,175 @@
-# Demo Devices Template
+# Barrie Bus Departures
 
-This is the user documentation of the integration. Gladys re-hosts this file
-and shows a permanent **Documentation** link to it in the Configuration screen
-(in the user's language, with English as the fallback) — it is when
-configuring that the user needs it most. Keep the short onboarding hints in
-the `section` blocks of the manifest `config_schema`; put the long
-step-by-step (screenshots, troubleshooting…) here.
+The **next bus departures** of Barrie (Ontario) in real time and the
+**status of the main routes** (100 Red, 101 Blue, 400 Express) near your
+home, in Gladys.
 
-## What you get
+Unofficial integration: it is not affiliated with, nor endorsed by, the City
+of Barrie. Barrie Transit and its logo are trademarks of the City of Barrie;
+the integration uses neither (the licence of the data excludes them), and
+names the city only to say where the data comes from.
 
-Six demo devices show up after installation: a weather station (real data
-from Open-Meteo), a switch, a dimmable light, a smart plug with power
-metering, a motion sensor and a camera.
+It was tested against the live feeds of the City, never in a real home: tell
+us on the Gladys forum how it behaves for you.
 
-## Configuration
+**Revocable data**: the City publishes its feeds under a licence it can
+withdraw, and may change or stop them at any time without notice. If it
+does, after 3 failed reads (or 5 minutes) the devices show "unknown" instead
+of the last departures, and the status line says the feed is not served any
+more.
 
-1. Open the **Configuration** tab of the integration.
-2. Set the **latitude** and **longitude** the demo weather station should
-   observe (they default to Paris), and pick your temperature unit.
-   The **refresh interval** sets how often the weather station and the
-   plug's power are read: every 5 minutes by default, every minute at most.
-3. Save: the devices appear in the **Discovery** tab, ready to be added.
+## Get started in 3 steps
 
-The **Prefer the local connection** toggle drives the demo plug: it reports
-the channel it actually uses as a badge (local or cloud), with an orange dot
-when it runs degraded (local refused, cloud fallback).
+No technical knowledge is needed, and no account: there is **nothing to
+create, no key**.
 
-## Actions
+1. **Check the address of your house in Gladys**: _Settings → Houses_. The
+   house must have a position on the map. The integration uses it to find the
+   stops near you. The position stays in your Gladys.
+2. **Install the integration** from the integration catalog, and accept the
+   access to the house location. Open its configuration page and press
+   **Save**, without filling anything in.
+3. Open the **Discover** tab of the integration. The 3 stops closest to your
+   home are offered there, with their name and the direction of their routes,
+   e.g. "Barrie – Downtown Hub (11 → Downtown Barrie Terminal)", as well as
+   the **Barrie – Main routes** device. Press **Add** on each one you want.
 
-- **Test the weather provider** — performs a live request to Open-Meteo and
-  shows the current temperature and humidity under the button.
-- **Identify a device** — pick one of your devices in the list and it will
-  signal itself (the demo light "blinks" in the logs).
+That's it. You now get the **next departures** at each stop and the status of
+the main routes.
+
+The message at the top of the configuration page tells you what to do next.
+For example: "Ready: 3 stops and the lines to add. Open the Discover tab…".
+
+Device names start with **Barrie –**, so they are easy to find in the device
+list of Gladys. You can rename them freely in Gladys.
+
+### Showing the departures on the dashboard
+
+1. Open the dashboard, then press **Edit**.
+2. Add a widget and choose **Barrie departures**.
+3. Choose the stop, then save.
+
+The **Main route status** widget is added the same way.
+
+Departures tracked in real time are green. Scheduled times carry a **~** and
+are grey: "~12 min" means "scheduled in 12 minutes".
+
+## Where the departures come from
+
+- **Buses**: the real-time predictions of the City of Barrie (GTFS-Realtime,
+  open, no key), read every 30 seconds by default for all your stops at once.
+  The City rebuilds them every 30 seconds; the integration never reads them
+  again within 27 seconds. Predictions older than 10 minutes, or without a
+  date, are not shown: after 3 such reads (or 5 minutes) the stop shows the
+  outage.
+- **Directions and stop descriptions**: Transitous, a free community
+  service, asked about once a day per stop (a restart of the integration
+  asks again).
+- **Main route status**: the service alerts of the City, read every 2
+  minutes.
+
+When a server of the City answers with an error, is overloaded (HTTP 429,
+5xx) or does not answer, the integration leaves it alone for a minute, then
+2, 4… up to 6 hours, or longer if the server asks for it (`Retry-After`,
+capped at 6 hours). This pause survives a restart of the integration. One
+failed read changes nothing on the devices; after 3 failed reads in a row (or
+5 minutes), they show 999 and an empty route (stops), `Unknown` (main
+routes) and “No data right now” in the summary, and the status line of the
+integration says what happened, until the next good read. The widgets and
+the scene actions say it too. A feed the City no longer serves (HTTP 404 or 410) is said as such; the integration keeps checking at the usual interval.
+
+## Watching other stops (work, school…)
+
+For a stop far from home:
+
+1. At the bottom of the configuration page, press **Find a stop**. Type a
+   street, a place or the stop number, e.g. "Downtown Hub" or "Georgian
+   College".
+2. The answer lists the stops with their number and the direction of their
+   routes, e.g. `1 — Downtown Hub (11 → …)`.
+3. Copy the number (`1`) in **Stops**, save, then add the stop in the
+   **Discover** tab.
+
+The number is the one written on the stop sign (1 to 9999). Each side of
+a street has its own number (Downtown Hub is `1` and `2`), and so does each
+platform of the Allandale terminal (Platform 3 is `9003`).
+
+### Going further
+
+The **Stops** field accepts several numbers separated by commas, a route
+filter after `@` and a name after `:`.
+
+| Entry              | Meaning                              |
+| ------------------ | ------------------------------------ |
+| `1`                | every route calling at stop 1        |
+| `1@11`             | route 11 only                        |
+| `1@11\|2A`         | routes 11 and 2A                     |
+| `1@11:Bus to work` | route 11, displayed as "Bus to work" |
+| `777@400`          | the 400 Express at Park Place        |
+| `9003`             | Allandale terminal, Platform 3       |
+
+Routes are named as signed: `8A`, `12B`, `100`, `400`.
+
+## What each device holds
+
+**Stop:**
+
+- **Next departure**, **Departure 2**…: the minutes to wait. 999 means no
+  departure is coming, or no data right now.
+- **Next departure route**…: the route ("11", "8A").
+- **Next departures**: a summary, e.g. `11 3 min · 2A 11 min`.
+
+**Main routes:** for each of the 100 Red, 101 Blue and 400 Express, a
+**status** (`Normal`, `Disrupted`, `Notice` or `Unknown`) and the **message**
+of the alert of the City. No service, reduced service or major delays are a
+disruption; a detour or any other announcement is a notice. Alerts about a
+single stop (a stop moved, closed for works) do not change the status of a
+route. `Unknown`: the alerts feed is more than 10 minutes old, or has not
+been read for a while.
 
 ## Scenes
 
-The integration adds its own cards to the scene editor (Gladys 5.1 or
-later), under the **Integrations** category:
+**Triggers:**
 
-- **Motion detected** (trigger) — starts the scene when a demo motion sensor
-  sees something move. Optionally pick the sensor and what moved (person,
-  animal); left empty, any detection matches. The following actions can
-  read what moved with `{{triggerEvent.data.target}}`.
-- **Identify a device** (action) — makes the chosen device signal itself.
-  It returns whether the device could signal itself, so the following
-  actions can depend on it.
+- **Departure approaching**: a departure gets under 1, 2, 3, 5, 10 or 15
+  minutes. Example: "when the 8A is 5 minutes away, turn the hall light on".
+- **Line status changed**: a main route is disrupted, gets back to normal, or
+  receives a notice. Example: "if the 400 is disrupted, send me a message".
 
-## Dashboard
+**Actions:**
 
-Add the **Demo status** widget to a dashboard: it shows the live
-temperature of the weather station and the power of the office plug, the
-connection the plug currently uses (orange when degraded) and the observed
-location. Its **Identify the light** button makes the demo light signal
-itself.
+- **Read the next departures**: e.g. a message every morning "Your 8A comes
+  in {{minutes}} minutes".
+- **Read a line status**: returns the status, the message of the City and
+  `normal` (true or false).
 
 ## Troubleshooting
 
-The integration logs everything it does: check the integration logs from the
-Gladys UI (or `docker logs` on the host) with `LOG_LEVEL=debug` for the full
-detail.
+| Message or symptom                                    | What to do                                                                                             |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| "set the address of your house"                       | _Settings → Houses_: place the house on the map, then save the configuration of the integration again. |
+| "Gladys did not share the location of your house"     | Reinstall the integration and accept the location access, or type stop numbers.                        |
+| Nothing in the Discover tab                           | Read the message of the configuration page: it says what is missing.                                   |
+| "Stop … is not in the Barrie stop list"               | Check the number on the sign. A brand new stop comes with the next version of the integration.         |
+| "Barrie did not answer well lately: next try in …"    | Nothing to do: the integration tries again by itself at that time; the devices show 999 / `Unknown`.   |
+| "The Barrie real-time feed has been frozen for … min" | The City's feed stopped moving: nothing to do, the departures come back when it moves again.           |
+| "A Barrie real-time feed is not served any more"      | The City may have withdrawn its data: check the Barrie GTFS page below; nothing else to do.            |
+| A stop stays at 999                                   | No departure coming (at night), or a route filter matching no route of the stop.                       |
+
+## Privacy, data and licences
+
+- The house location is only used to look the nearby stops up, in the stop
+  list shipped with the integration: it is sent nowhere.
+- Data: the static GTFS of the City of Barrie (the stop list, updated with
+  every version), its real time and its alerts, under the
+  [Barrie GTFS Licence](https://www.barrie.ca/services-payments/transportation-parking/barrie-transit/barrie-gtfs):
+  non-exclusive, limited and revocable right to use, reproduce and
+  redistribute; provided "as is" and "as available", without any guarantee
+  from the City, which may change or stop the data at any time without
+  notice. Using the data, through this integration too, means accepting this
+  licence.
+- Barrie Transit and its logo are trademarks of the City of Barrie; this
+  integration is unofficial, not affiliated with nor endorsed by the City.
+- Directions and stop descriptions: [Transitous](https://transitous.org/sources/),
+  a free community service, from the published timetables.
+- Integration code: Apache 2.0 licence.
