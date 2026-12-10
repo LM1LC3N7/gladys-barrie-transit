@@ -101,3 +101,7 @@
 - Check the next service change (feed valid to 2026-12-26): new stops need
   `npm run update-stops` and a release.
 - Not verified: a full day of polling against the live feeds.
+
+## Next patch
+
+Next patch (review r1 minors): back off to 5 min once a 404/410 outage is established; immediate specific message for empty/HTML/truncated 200; drop the template's dead code (camera, light, plug, weather, scenes, widgets); pin the 5-minute outage threshold with a test; state the licence acceptance in the setup text; other minors in _lots/lot31/reviews/barrie-transit-r1.md.
