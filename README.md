@@ -13,14 +13,14 @@ location of the house from Gladys and offers the closest stops in the
 Discover tab, named the way people know them ("Barrie – Downtown Hub (11 →
 Downtown Barrie Terminal)").
 
-**Unofficial**: not affiliated with, nor endorsed by, the City of Barrie.
-Barrie Transit and its logo are trademarks of the City of Barrie; they are not
-used (the licence of the data excludes them): the name only says where the
-data comes from. Data: the City of Barrie static and real-time GTFS, under the
-[Barrie GTFS Licence](https://www.barrie.ca/services-payments/transportation-parking/barrie-transit/barrie-gtfs)
-(non-exclusive, limited, **revocable**: the City may change or stop the feeds
-at any time without notice; after 3 failed reads or 5 minutes, the
-integration then shows the outage instead of the last values).
+**Unofficial**: not affiliated with, nor endorsed by, the City of Barrie. Barrie Transit
+and its logo are trademarks of the City of Barrie; they are not used (the licence of the
+data excludes them): the name only says where the data comes from. Data: the City of
+Barrie static and real-time GTFS, under the [Barrie GTFS
+Licence](https://www.barrie.ca/services-payments/transportation-parking/barrie-transit/barrie-gtfs)
+(non-exclusive, limited, **revocable**: the City may change or stop the feeds at any time
+without notice; after 3 failed reads and 3 minutes, the integration then shows the outage
+instead of the last values).
 
 User documentation: [français](docs/fr.md) · [English](docs/en.md).
 
@@ -66,7 +66,7 @@ Requires Gladys **5.3.0** or later.
   pause per source after a 429, a 5xx or no answer (1 minute doubling up to
   6 hours, `Retry-After` kept), saved in `/data/pauses.json`.
 - **A feed withdrawn** (404, 410, a web page in its place) or refused: after 3 reads
-  or 5 minutes, the devices show "unknown" and the status line says the feed is
+  and 3 minutes, the devices show "unknown" and the status line says the feed is
   gone; it is read again after 5, 10, 30, then every 60 minutes.
 
 ## Development

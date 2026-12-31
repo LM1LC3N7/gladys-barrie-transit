@@ -13,11 +13,11 @@ Elle a été essayée sur les vrais flux de la Ville, jamais testée dans une
 vraie maison : dites-nous sur le forum Gladys comment elle se comporte chez
 vous.
 
-**Données révocables** : la Ville publie ses flux sous une licence qu’elle
-peut retirer, et peut les modifier ou les arrêter à tout moment sans préavis.
-Dans ce cas, après 3 lectures ratées (ou 5 minutes), les appareils affichent
-« inconnu » au lieu des derniers passages, et la ligne d’état dit que le flux
-a disparu.
+**Données révocables** : la Ville publie ses flux sous une licence qu’elle peut
+retirer, et peut les modifier ou les arrêter à tout moment sans préavis. Dans ce
+cas, après environ 3 minutes de lectures ratées, les appareils affichent «
+inconnu » au lieu des derniers passages, et la ligne d’état dit que le flux a
+disparu.
 
 ## Démarrer en 3 étapes
 
@@ -66,9 +66,9 @@ passages.
 - **Bus** : les prévisions temps réel de la Ville de Barrie (GTFS-Realtime,
   ouvertes, sans clé), lues toutes les 30 secondes par défaut pour tous vos
   arrêts à la fois. La Ville les reconstruit toutes les 30 secondes ;
-  l’intégration ne les relit jamais avant 27 secondes. Des prévisions de plus
-  de 10 minutes, ou sans date, ne sont pas affichées : après 3 telles lectures
-  (ou 5 minutes), l’arrêt affiche la panne.
+  l’intégration ne les relit jamais avant 27 secondes. Des prévisions de plus de
+  10 minutes, ou sans date, ne sont pas affichées : après environ 3 minutes de
+  telles lectures, l’arrêt affiche la panne.
 - **Bus pas encore annoncés** : la Ville annonce la plupart des bus des heures à
   l’avance, mais pas tous. Les autres viennent des **horaires** de l’arrêt (en gris,
   avec un **~**). Un bus n’apparaît qu’une fois : dès qu’il est suivi, sa
@@ -94,17 +94,19 @@ passages.
 - **État des lignes principales** : les alertes de service de la Ville, lues
   toutes les 2 minutes.
 
-Quand un serveur de la Ville répond par une erreur, est surchargé (HTTP 429,
-5xx) ou ne répond pas, l’intégration le laisse tranquille une minute, puis 2,
-4… jusqu’à 6 heures, ou plus longtemps s’il le demande (`Retry-After`, plafonné
-à 6 heures). Cette pause survit à un redémarrage de l’intégration. Une lecture
-ratée ne change rien aux appareils ; après 3 lectures ratées d’affilée (ou 5
-minutes), ils affichent 999 et une ligne vide (arrêts), `Inconnu` (lignes
-principales) et « Pas de données pour l’instant » dans le résumé, et la ligne
-d’état de l’intégration dit ce qui se passe, jusqu’à la prochaine bonne
-lecture. Les widgets et les actions de scène le disent aussi. Un flux que la
-Ville ne sert plus (HTTP 404 ou 410) ou refuse (401, 403) est signalé comme tel, et
-relu après 5 minutes, 10, 30, puis une fois par heure, jusqu’à son retour.
+Quand un serveur de la Ville répond par une erreur, est surchargé (HTTP 429, 5xx)
+ou ne répond pas, l’intégration le laisse tranquille une minute, puis 2, 4… jusqu’à
+6 heures, ou plus longtemps s’il le demande (`Retry-After`, plafonné à 6 heures).
+Cette pause survit à un redémarrage de l’intégration. Une lecture ratée ne change
+rien aux appareils ; après environ 3 minutes (3 lectures ratées de suite au moins),
+ils affichent 999 et une ligne vide (arrêts), `Inconnu` (lignes principales) et «
+Pas de données pour l’instant » dans le résumé, et la ligne d’état de l’intégration
+dit ce qui se passe, jusqu’à la prochaine bonne lecture. Une ligne perturbée ou
+rétablie entre-temps lance ses scènes à cette lecture. Au-delà de 5 minutes, le
+déclencheur de passage n’annonce pas en retard les seuils franchis entre-temps. Les
+widgets et les actions de scène le disent aussi. Un flux que la Ville ne sert plus
+(HTTP 404 ou 410) ou refuse (401, 403) est signalé comme tel, et relu après 5
+minutes, 10, 30, puis une fois par heure, jusqu’à son retour.
 
 ## Surveiller d’autres arrêts (travail, école…)
 

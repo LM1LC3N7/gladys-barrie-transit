@@ -13,9 +13,9 @@ It was tested against the live feeds of the City, never in a real home: tell
 us on the Gladys forum how it behaves for you.
 
 **Revocable data**: the City publishes its feeds under a licence it can
-withdraw, and may change or stop them at any time without notice. If it
-does, after 3 failed reads (or 5 minutes) the devices show "unknown" instead
-of the last departures, and the status line says the feed is gone.
+withdraw, and may change or stop them at any time without notice. If it does,
+after about 3 minutes of failed reads the devices show "unknown" instead of the
+last departures, and the status line says the feed is gone.
 
 ## Get started in 3 steps
 
@@ -59,9 +59,8 @@ from the list, the card says it under the departures.
 - **Buses**: the real-time predictions of the City of Barrie (GTFS-Realtime,
   open, no key), read every 30 seconds by default for all your stops at once.
   The City rebuilds them every 30 seconds; the integration never reads them
-  again within 27 seconds. Predictions older than 10 minutes, or without a
-  date, are not shown: after 3 such reads (or 5 minutes) the stop shows the
-  outage.
+  again within 27 seconds. Predictions older than 10 minutes, or without a date,
+  are not shown: after about 3 minutes of such reads the stop shows the outage.
 - **Buses not announced yet**: the City announces most buses hours ahead, but not
   all of them. The others come from the **timetable** of the stop (grey, with a
   **~**). A bus shows once: as soon as it is tracked, its
@@ -86,15 +85,16 @@ from the list, the card says it under the departures.
 - **Main route status**: the service alerts of the City, read every 2
   minutes.
 
-When a server of the City answers with an error, is overloaded (HTTP 429,
-5xx) or does not answer, the integration leaves it alone for a minute, then
-2, 4… up to 6 hours, or longer if the server asks for it (`Retry-After`,
-capped at 6 hours). This pause survives a restart of the integration. One
-failed read changes nothing on the devices; after 3 failed reads in a row (or
-5 minutes), they show 999 and an empty route (stops), `Unknown` (main
-routes) and “No data right now” in the summary, and the status line of the
-integration says what happened, until the next good read. The widgets and
-the scene actions say it too. A feed the City no longer serves (HTTP 404 or 410) or refuses
+When a server of the City answers with an error, is overloaded (HTTP 429, 5xx) or does not
+answer, the integration leaves it alone for a minute, then 2, 4… up to 6 hours, or longer
+if the server asks for it (`Retry-After`, capped at 6 hours). This pause survives a restart
+of the integration. One failed read changes nothing on the devices; after about 3 minutes
+(3 failed reads in a row at least), they show 999 and an empty route (stops), `Unknown`
+(main routes) and “No data right now” in the summary, and the status line of the
+integration says what happened, until the next good read. A line that went down or came
+back meanwhile starts its scenes at that read. After more than 5 minutes, “Departure
+approaching” does not announce late the thresholds crossed meanwhile. The widgets and the
+scene actions say it too. A feed the City no longer serves (HTTP 404 or 410) or refuses
 (401, 403) is said as such, and read again after 5 minutes, 10, 30, then once an hour,
 until it comes back.
 

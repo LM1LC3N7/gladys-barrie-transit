@@ -5,16 +5,16 @@
 - **Version 0.1.0** set by hand in package.json, the lock, the manifest and
   `docker_image` (first release; the Release workflow takes over after).
 - **Base**: gladys-mississauga-transit (published, APPROVED at lot 30, r1
-  corrections in: monotonic clock, message bounded to 500 characters,
-  headsign to 200), copied whole: `src/app.js` tested outside `index.js`,
-  `src/devices/outage.js` (outage after 3 failures or 5 minutes), empty /
+  corrections in: monotonic clock, message bounded to 500 characters, headsign
+  to 200), copied whole: `src/app.js` tested outside `index.js`,
+  `src/devices/outage.js` (outage after 3 failures and 3 minutes), empty /
   headerless / stale alerts never "Normal", growing pause per source after
-  429/5xx (`Retry-After` kept), bounded bodies, category `transport`. MiWay
-  was chosen over gladys-hamilton-transit (the neighbour named by the lot)
-  because Barrie, like MiWay, keeps its route_ids (= short names) and every
-  TripUpdate carries its route_id: Hamilton's run-time route table is not
-  needed. From Hamilton: `FrozenFeedError` (a TripUpdates feed older than
-  10 minutes or undated is refused, outage path) and its test.
+  429/5xx (`Retry-After` kept), bounded bodies, category `transport`. MiWay was
+  chosen over gladys-hamilton-transit (the neighbour named by the lot) because
+  Barrie, like MiWay, keeps its route_ids (= short names) and every TripUpdate
+  carries its route_id: Hamilton's run-time route table is not needed. From
+  Hamilton: `FrozenFeedError` (a TripUpdates feed older than 10 minutes or
+  undated is refused, outage path) and its test.
 - **Revocable feed**: a 404 or 410 of a feed gives its own message
   (then `WITHDRAWN_FEED_MESSAGE`: "not served any more, the City may have withdrawn
   it"), an empty body is refused (the last good read stands in for 5 minutes
@@ -177,3 +177,9 @@
 ## Next patch
 
 Next patch (review r1 minors): drop the template's dead code (camera, light, plug, weather, scenes, widgets); pin the 5-minute outage threshold with a test; state the licence acceptance in the setup text; other minors in _lots/lot31/reviews/barrie-transit-r1.md.
+
+## Outage after 3 minutes (2026-12-31)
+
+- A failure of about 5 minutes can last 7 for the integration: after an error of the server the
+  pauses of `src/api/http.js` are 1, 2, then 4 minutes. The thresholds crossed meanwhile are then
+  lost, as before.

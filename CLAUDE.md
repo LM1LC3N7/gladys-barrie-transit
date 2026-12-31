@@ -21,11 +21,10 @@ devices, messages and the store name say "Barrie" (the city), never the
 operator's brand; the docs name the source once, with the trademark notice
 (see TODO.md "Decisions").
 
-**Revocable feeds.** The City may change or withdraw the feeds without
-notice: a 404, a 410 or a web page in its place says the feed is gone
-(`FEED_GONE_MESSAGE`, src/api/realtime.js) and is read again after 5, 10, 30, then
-every 60 minutes, an empty body is refused, a TripUpdates feed older than
-10 minutes or undated is refused (`DeadFeedError`); after 3 reads or 5 minutes the devices show the
+**Revocable feeds.** The City may change or withdraw the feeds without notice: a 404, a 410 or a web
+page in its place says the feed is gone (`FEED_GONE_MESSAGE`, src/api/realtime.js) and is read again
+after 5, 10, 30, then every 60 minutes, an empty body is refused, a TripUpdates feed older than 10
+minutes or undated is refused (`DeadFeedError`); after 3 reads and 3 minutes the devices show the
 outage (`src/devices/outage.js`), never old values.
 
 **Inactive shared code.** Barrie has no docked bike share (`NETWORK.bike` is
@@ -94,7 +93,7 @@ src/devices/stateCache.js     drops the states that did not move since the last 
 src/devices/publish.js        publishes only to the features the created device has
 src/devices/readings.js       last reading per device, shared with the widgets
 src/devices/refreshLoop.js    the container's own ticker over the created devices
-src/devices/outage.js         reads failing in a row: unknown states once, status line
+src/devices/outage.js         reads failing for 3 minutes: unknown states, status line
 src/scenes/triggers.js        scene events, computed between two polls of a device
 src/scenes/actions.js         scene actions: a fresh read handed to the scene
 src/widgets/index.js          dashboard widgets
