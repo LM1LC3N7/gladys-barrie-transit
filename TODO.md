@@ -178,6 +178,8 @@
 
 Next patch (review r1 minors): drop the template's dead code (camera, light, plug, weather, scenes, widgets); pin the 5-minute outage threshold with a test; state the licence acceptance in the setup text; other minors in _lots/lot31/reviews/barrie-transit-r1.md.
 
+Next patch: say in the docs (EN, FR) that after an outage a threshold may start late, and advise {{minutes}} in the message; port test/realclock.test.js of gladys-hamilton-transit
+
 ## Outage after 3 minutes (2026-12-31)
 
 - A failure of about 5 minutes can last 7 for the integration: after an error of the server the
