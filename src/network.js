@@ -91,6 +91,15 @@ export const NETWORK = {
   transitousPrefix: 'ca-on-Barrie-Transit_',
 
   /**
+   * A stop served every day there is service: never more than 530 minutes without a
+   * departure in the GTFS of 2026-12-13 to 2027-04-24, but for its four days without
+   * any bus (December 25, January 1, Good Friday, Easter Sunday). When it has none
+   * either, the timetable does not cover today (src/api/transitous.js
+   * `timetableCovers`).
+   */
+  timetableLandmark: '1',
+
+  /**
    * The Barrie real time, open: no key, no account. The GTFS-Realtime
    * TripUpdates cover every route with the stop_ids, trip_ids and route_ids
    * of the static GTFS; the service alerts come from `GTFS_ServiceAlerts.pb`.
@@ -105,6 +114,23 @@ export const NETWORK = {
       'https://www.barrie.ca/services-payments/transportation-parking/barrie-transit/barrie-gtfs',
     tripUpdatesUrl: `${FEEDS}/GTFS_TripUpdates.pb`,
     alertsUrl: `${FEEDS}/GTFS_ServiceAlerts.pb`,
+    /**
+     * The TripUpdates are never read again sooner. The City rebuilds them every 30 s:
+     * the tenth of tolerance of the poll schedule makes a read every 30 s at most.
+     */
+    rebuildMs: 27_000,
+    /**
+     * A stop planned before the first one a trip lists is not taken for one the bus
+     * has passed: the feed rarely gives the delay, and a late bus would vanish there
+     * while it is still to come.
+     */
+    skipsStops: true,
+    /**
+     * A trip lists every stop it serves, those behind the vehicle too. One left out
+     * after the first is not served (a detour): in the night of 2026-12-30, no bus came
+     * within 95 m of one, on 28 passages followed by GPS.
+     */
+    listsEveryStop: true,
     /**
      * The request of one feed: nothing to add.
      * @param {string} url

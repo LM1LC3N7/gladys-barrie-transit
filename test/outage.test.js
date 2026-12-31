@@ -297,10 +297,13 @@ test('a TripUpdates feed frozen for hours, or undated, is never shown as "in 5 m
     clearRealtimeCache();
     const first = await poll(gladys, STOP_ID);
     assert.ok(first instanceof Error, label);
-    assert.match(first.userMessage.en, label === 'undated' ? /not dated/ : /frozen for \d+ min/);
+    assert.match(
+      first.userMessage.en,
+      label === 'undated' ? /not dated/ : /not been updated for \d+ min/,
+    );
     if (label === 'frozen') {
       assert.equal(gladys.published.length, published, 'nothing published from it');
-      assert.match(first.userMessage.fr, /figé depuis 360 min/);
+      assert.match(first.userMessage.fr, /plus mis à jour depuis 360 min/);
     }
     await poll(gladys, STOP_ID);
     await poll(gladys, STOP_ID);
@@ -355,8 +358,8 @@ test('a withdrawn TripUpdates feed (404, 410, empty) shows the outage, never old
     const first = await poll(gladys, STOP_ID);
     assert.ok(first instanceof Error, label);
     if (label !== 'empty') {
-      assert.match(first.userMessage.en, /not served any more/, label);
-      assert.match(first.userMessage.fr, /n’est plus servi/, label);
+      assert.match(first.userMessage.en, /feed is gone \(withdrawn or moved\)/, label);
+      assert.match(first.userMessage.fr, /a disparu \(retiré ou déplacé\)/, label);
     }
     await poll(gladys, STOP_ID);
     await poll(gladys, STOP_ID);

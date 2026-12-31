@@ -3,7 +3,8 @@
 External integration for [Gladys Assistant](https://gladysassistant.com) that
 brings the buses of the City of Barrie (Ontario) into your smart home:
 
-- **next bus departures in real time** for every stop;
+- **next bus departures in real time** for every stop, completed with the
+  timetable for the buses the City does not announce yet;
 - **status of the main routes** (100 Red, 101 Blue, 400 Express), from the
   service alerts of the City.
 
@@ -25,13 +26,13 @@ User documentation: [français](docs/fr.md) · [English](docs/en.md).
 
 ## What you get in Gladys
 
-| Kind                  | Content                                                                                         |
-| --------------------- | ----------------------------------------------------------------------------------------------- |
-| Devices               | one per stop (minutes to wait, route, summary), one for the main routes (status + message each) |
-| Dashboard widgets     | departures board, main route status                                                             |
-| Scene triggers        | departure approaching (1–15 min), route disrupted / restored / notice                           |
-| Scene actions         | read the next departures of a stop, read the status of a main route                             |
-| Configuration buttons | find a stop by name                                                                             |
+| Kind                  | Content                                                                                               |
+| --------------------- | ----------------------------------------------------------------------------------------------------- |
+| Devices               | one per stop (minutes to wait, route, summary), one for the main routes (status + message each)       |
+| Dashboard widgets     | departures board, main route status                                                                   |
+| Scene triggers        | departure approaching (1–15 min), tracked live or also scheduled, route disrupted / restored / notice |
+| Scene actions         | read the next departures of a stop, read the status of a main route                                   |
+| Configuration buttons | find a stop by name                                                                                   |
 
 Requires Gladys **5.3.0** or later.
 
@@ -47,17 +48,25 @@ Requires Gladys **5.3.0** or later.
   (`www.myridebarrie.ca/gtfs/GTFS_TripUpdates.pb`, open, no key), read every
   30 s by default for every watched stop at once (the City rebuilds it every
   30 s; never read again under 27 s). A feed older than 10 minutes, or
-  without a date, is not shown.
+  without a date, is not shown. It lists most trips hours ahead, not all, and
+  leaves out the stops a trip does not serve (a detour).
+- **The timetable** completes them (`src/api/board.js`), marked "~": one bus is one
+  departure, paired by trip_id. It comes from
+  [Transitous](https://transitous.org/sources/), one request per watched stop every
+  half hour (48 a day; up to four times that for a rare route filtered at a busy
+  terminal). Not answering, or not covering today: the list is said incomplete, and
+  an empty one unknown, never "no departure". 999 means no departure, neither
+  tracked nor scheduled, in the next 999 minutes.
 - **Main route status**: the GTFS-Realtime service alerts
   (`www.myridebarrie.ca/gtfs/GTFS_ServiceAlerts.pb`), every 2 minutes.
-- **Directions and stop descriptions**: [Transitous](https://transitous.org/sources/).
+- **Directions and stop descriptions**: the same timetable, kept for a day.
 - **Politeness**: a User-Agent naming the integration, one read of each feed
   per interval whatever the number of stops, bodies bounded (8 MB), and a
   pause per source after a 429, a 5xx or no answer (1 minute doubling up to
   6 hours, `Retry-After` kept), saved in `/data/pauses.json`.
-- **A feed withdrawn** (404, 410, an empty file): after 3 reads or
-  5 minutes, the devices show "unknown" and the status line says the feed is
-  not served any more.
+- **A feed withdrawn** (404, 410, a web page in its place) or refused: after 3 reads
+  or 5 minutes, the devices show "unknown" and the status line says the feed is
+  gone; it is read again after 5, 10, 30, then every 60 minutes.
 
 ## Development
 
@@ -102,9 +111,10 @@ for the architecture and the conventions.
   materials not granted; provided "as is" and "as available"; may be altered
   or withdrawn at any time without notice; laws of Ontario). Using the data
   means accepting these terms.
-- Directions and stop descriptions: [Transitous](https://transitous.org/sources/)
-  (free community service; the integration sends a User-Agent naming it and
-  caches every description for a day).
+- Timetable, directions and stop descriptions:
+  [Transitous](https://transitous.org/sources/) (free community service; the
+  integration sends a User-Agent naming it, keeps a timetable half an hour and a
+  description a day).
 - Code: Apache License 2.0. Parts of `src/devices/` are adapted from
   [prohand/gladys-transport-commun-lyonnais](https://github.com/prohand/gladys-transport-commun-lyonnais)
   (Apache-2.0), see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

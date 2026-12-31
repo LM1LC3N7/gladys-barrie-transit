@@ -17,7 +17,7 @@ vous.
 peut retirer, et peut les modifier ou les arrêter à tout moment sans préavis.
 Dans ce cas, après 3 lectures ratées (ou 5 minutes), les appareils affichent
 « inconnu » au lieu des derniers passages, et la ligne d’état dit que le flux
-n’est plus servi.
+a disparu.
 
 ## Démarrer en 3 étapes
 
@@ -58,7 +58,8 @@ Le widget **État des lignes principales** s’ajoute de la même façon.
 
 Les passages suivis en temps réel sont en vert. Les horaires théoriques
 portent un **~** et sont en gris : « ~12 min » veut dire « prévu dans 12
-minutes ».
+minutes ». Quand il manque quelque chose à la liste, la carte le dit sous les
+passages.
 
 ## D’où viennent les passages
 
@@ -68,9 +69,27 @@ minutes ».
   l’intégration ne les relit jamais avant 27 secondes. Des prévisions de plus
   de 10 minutes, ou sans date, ne sont pas affichées : après 3 telles lectures
   (ou 5 minutes), l’arrêt affiche la panne.
-- **Directions et descriptions des arrêts** : Transitous, un service
-  communautaire gratuit, interrogé environ une fois par jour et par arrêt (un
-  redémarrage de l’intégration redemande).
+- **Bus pas encore annoncés** : la Ville annonce la plupart des bus des heures à
+  l’avance, mais pas tous. Les autres viennent des **horaires** de l’arrêt (en gris,
+  avec un **~**). Un bus n’apparaît qu’une fois : dès qu’il est suivi, sa
+  prévision remplace l’heure prévue. Un bus en retard à son premier arrêt quitte
+  la liste 30 secondes après son heure prévue, et revient quand la Ville le suit. À un arrêt qu’un bus suivi ne
+  dessert pas ce jour-là (un détour), il n’est pas affiché. Une course annulée, un bus déjà
+  passé en avance et un bus qui finit sa course à
+  votre arrêt ne sont pas affichés.
+- **Les horaires, les directions et les descriptions des arrêts** viennent de
+  Transitous, un service communautaire gratuit. Chacun de vos arrêts l’interroge
+  une fois par demi-heure (48 requêtes par jour) ; un arrêt filtré sur une ligne
+  dans un grand terminus, jusqu’à trois fois de plus, pour trouver une ligne rare.
+  Les arrêts suggérés et ceux que vous cherchez le sont environ une fois par jour.
+  Un redémarrage de l’intégration le réinterroge.
+- **Si les horaires ne répondent pas**, ou ne couvrent pas ce jour, les bus suivis
+  restent affichés, avec « (liste incomplète) » dans le résumé. Si aucun bus suivi
+  n’arrive non plus, l’arrêt dit que les passages sont inconnus, jamais « aucun
+  passage » à tort. Les horaires sont redemandés quelques minutes plus tard, puis de
+  moins en moins souvent tant que la panne dure (toutes les 6 heures au plus long). Un arrêt
+  refusé alors que les autres ont leur réponse est redemandé après 5 minutes, puis 10,
+  20 et 30.
 - **État des lignes principales** : les alertes de service de la Ville, lues
   toutes les 2 minutes.
 
@@ -83,8 +102,8 @@ minutes), ils affichent 999 et une ligne vide (arrêts), `Inconnu` (lignes
 principales) et « Pas de données pour l’instant » dans le résumé, et la ligne
 d’état de l’intégration dit ce qui se passe, jusqu’à la prochaine bonne
 lecture. Les widgets et les actions de scène le disent aussi. Un flux que la
-Ville ne sert plus (HTTP 404 ou 410) est signalé comme tel ; l’intégration
-continue de vérifier à l’intervalle habituel.
+Ville ne sert plus (HTTP 404 ou 410) ou refuse (401, 403) est signalé comme tel, et
+relu après 5 minutes, 10, 30, puis une fois par heure, jusqu’à son retour.
 
 ## Surveiller d’autres arrêts (travail, école…)
 
@@ -122,10 +141,13 @@ Les lignes s’écrivent comme sur les panneaux : `8A`, `12B`, `100`, `400`.
 
 **Arrêt :**
 
-- **Prochain passage**, **Passage 2**… : les minutes d’attente. 999 veut dire
-  aucun passage à venir, ou pas de données pour l’instant.
-- **Ligne du prochain passage**… : la ligne (« 11 », « 8A »).
-- **Prochains passages** : un résumé, ex. `11 3 min · 2A 11 min`.
+- **Prochain passage**, **Passage 2**… : les minutes d’attente, pour un bus suivi
+  ou, à défaut, prévu. 999 veut dire aucun passage dans les 16 prochaines heures,
+  ni en direct ni à l’horaire, ou pas de données pour l’instant (le résumé dit
+  lequel des deux).
+- **Ligne du prochain passage**… : la ligne (« 11 », « 2A »).
+- **Prochains passages** : un résumé, ex. `11 3 min · 2A ~25 min` (« ~ » : prévu,
+  non suivi).
 
 **Lignes principales :** pour la 100 Rouge, la 101 Bleue et la 400 Express,
 un **état** (`Normal`, `Perturbé`, `Avis` ou `Inconnu`) et le **message** de
@@ -139,8 +161,28 @@ pas été lu depuis un moment.
 
 **Déclencheurs :**
 
-- **Passage imminent** : un passage passe sous 1, 2, 3, 5, 10 ou 15 minutes.
-  Exemple : « quand le 8A est à 5 minutes, allumer la lumière de l’entrée ».
+- **Passage imminent** : un bus **suivi en direct** descend sous 1, 2, 3, 5, 10 ou
+  15 minutes. Exemple : « quand le 8A est à 5 minutes, allumer l’entrée ». Vos
+  scènes existantes continuent de fonctionner, sans rien changer.
+- **Passage imminent (au choix)** : le même, avec un choix de plus, **Passages
+  pris en compte**. « Suivis en direct seulement », le réglage de départ, est le
+  déclencheur ci-dessus. « Aussi les passages prévus, non suivis » compte aussi les
+  heures marquées **~** : la scène peut alors partir pour un bus qui passera bien
+  plus tard, ou déjà passé en avance.
+- Pour les deux :
+  - À chaque passage, un bus ne lance qu’une fois la scène pour un même nombre de
+    minutes, même si son heure oscille, ou s’il est d’abord prévu puis suivi (redémarrer
+    l’intégration l’oublie). Si Gladys refuse l’événement, il est renvoyé une seule
+    fois, à la lecture suivante, s’il est encore vrai.
+  - Un bus déjà sous ce nombre de minutes quand il arrive dans la liste ne lance
+    pas la scène, ni un bus déjà parti.
+  - Quand la Ville cesse de suivre un bus en approche, son heure prévue compte de
+    nouveau pour « Aussi les passages prévus, non suivis », si le bus en était à
+    2 minutes au plus.
+  - **Ligne** : écrivez-la exactement comme sur le tableau, majuscules comprises
+    (`11`, `8A`). « 8a » ne lance jamais la scène.
+  - La scène reçoit l’arrêt, la ligne, les minutes, **Suivi en direct** (oui/non) et
+    **Suivi ou prévu** (en toutes lettres).
 - **État d’une ligne modifié** : une ligne principale est perturbée, revient à
   la normale ou reçoit un avis. Exemple : « si la 400 est perturbée,
   m’envoyer un message ».
@@ -148,22 +190,28 @@ pas été lu depuis un moment.
 **Actions :**
 
 - **Lire les prochains passages** : ex. un message chaque matin « Votre 8A
-  passe dans {{minutes}} minutes ».
+  passe dans {{minutes}} minutes ({{timing}}) ». Elle donne le premier passage même
+  quand il est seulement prévu : **Suivi en direct** et **Suivi ou prévu** le disent,
+  **Suivant suivi en direct** le dit pour le suivant. L’action échoue, plutôt que de
+  répondre « 0 passage », quand la ligne demandée peut manquer à la liste.
 - **Lire l’état d’une ligne** : renvoie l’état, le message de la Ville et
   `normal` (vrai ou faux).
 
 ## Dépannage
 
-| Message ou symptôme                                                 | Que faire                                                                                                     |
-| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| « indiquez l’adresse de votre maison »                              | _Paramètres → Maisons_ : placez la maison sur la carte, puis réenregistrez la configuration de l’intégration. |
-| « Gladys n’a pas partagé la position de votre maison »              | Réinstallez l’intégration et acceptez l’accès à la position, ou tapez des numéros d’arrêt.                    |
-| Rien dans l’onglet Découverte                                       | Lisez le message de la page de configuration : il dit ce qui manque.                                          |
-| « L’arrêt … n’est pas dans la liste des arrêts Barrie »             | Vérifiez le numéro sur le panneau. Un tout nouvel arrêt arrive avec la version suivante de l’intégration.     |
-| « Barrie a mal répondu ces derniers temps : prochain essai dans … » | Rien à faire : l’intégration réessaie seule à ce moment ; les appareils affichent 999 / `Inconnu`.            |
-| « Le flux temps réel de Barrie est figé depuis … min »              | Le flux de la Ville ne bouge plus : rien à faire, les passages reviennent quand il repart.                    |
-| « Un flux temps réel de Barrie n’est plus servi »                   | La Ville a peut-être retiré ses données : voyez la page Barrie GTFS ci-dessous ; rien d’autre à faire.        |
-| Un arrêt reste à 999                                                | Aucun passage à venir (la nuit), ou un filtre de lignes qui ne correspond à aucune ligne de l’arrêt.          |
+| Message ou symptôme                                                          | Que faire                                                                                                                                                                                                            |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| « indiquez l’adresse de votre maison »                                       | _Paramètres → Maisons_ : placez la maison sur la carte, puis réenregistrez la configuration de l’intégration.                                                                                                        |
+| « Gladys n’a pas partagé la position de votre maison »                       | Réinstallez l’intégration et acceptez l’accès à la position, ou tapez des numéros d’arrêt.                                                                                                                           |
+| Rien dans l’onglet Découverte                                                | Lisez le message de la page de configuration : il dit ce qui manque.                                                                                                                                                 |
+| « L’arrêt … n’est pas dans la liste des arrêts Barrie »                      | Vérifiez le numéro sur le panneau. Un tout nouvel arrêt arrive avec la version suivante de l’intégration.                                                                                                            |
+| « Barrie a mal répondu ces derniers temps : prochain essai dans … »          | Rien à faire : l’intégration réessaie seule à ce moment ; les appareils affichent 999 / `Inconnu`.                                                                                                                   |
+| « (liste incomplète) », « Le service d’horaires (Transitous) ne répond pas » | Rien à faire : les bus suivis restent affichés. Les horaires sont redemandés, de moins en moins souvent tant que la panne dure (toutes les 6 heures au plus long).                                                   |
+| « … n’est plus mis à jour depuis … min »                                     | Le flux de Barrie s’est arrêté : rien à faire, les appareils reviennent avec lui.                                                                                                                                    |
+| « Le flux de données ouvertes de Barrie a disparu », « … refuse le flux »    | La Ville a déplacé, retiré ou restreint son flux : suivez les mises à jour de cette intégration.                                                                                                                     |
+| « Les horaires ne couvrent pas ce jour », un jour férié                      | Aucun bus ne roule à Barrie les 25 décembre, 1er janvier, Vendredi saint et dimanche de Pâques : les arrêts disent alors que les passages sont inconnus. Rien à faire.                                               |
+| Un arrêt reste à 999                                                         | Aucun passage dans les 16 prochaines heures, ou un filtre de lignes qui ne correspond à aucune ligne de l’arrêt.                                                                                                     |
+| La scène « Passage imminent » ne part pas                                    | Le bus n’était pas suivi en direct (**~**) : prenez « Passage imminent (au choix) » et choisissez « Aussi les passages prévus, non suivis ». Ou la **Ligne** n’est pas écrite comme sur le tableau (`8A`, pas `8a`). |
 
 ## Confidentialité, données et licences
 
@@ -180,6 +228,6 @@ pas été lu depuis un moment.
 - Barrie Transit et son logo sont des marques de la Ville de Barrie ; cette
   intégration est non officielle, ni affiliée à la Ville ni approuvée par
   elle.
-- Directions et descriptions des arrêts : [Transitous](https://transitous.org/sources/),
+- Horaires, directions et descriptions des arrêts : [Transitous](https://transitous.org/sources/),
   un service communautaire gratuit, d’après les horaires publiés.
 - Code de l’intégration : licence Apache 2.0.
