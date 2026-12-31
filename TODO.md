@@ -55,8 +55,8 @@
 - **Lines device** "Barrie – Main routes" / "Lignes principales": `100` (Red),
   `101` (Blue), `400` (Express), ids forever (route_id = short name). The
   other routes (2A…12B) are local routes; their alerts are not read.
-- **Stop table**: 557 codes on 2026-12-10, 561 on 2026-12-31 (558 stops less the Allandale station row, whose
-  `stop_code` is its name; its platforms are 9003…9013). No padding
+- **Stop table**: 557 codes on 2026-12-10, 561 on 2026-12-31: every row of `stops.txt` but
+  the Allandale station, whose `stop_code` is its name (its platforms are 9003…9013). No padding
   (`stopCodeDigits: null`): Barrie codes have 1 to 4 digits and are written
   that way on the signs.
 - **Headsigns** (`NETWORK.tidyHeadsign`): "BEAR CREEK to Park Place" →
@@ -103,6 +103,14 @@
   out were all on a detour of downtown (but for one trip cut short); showing the timetable
   there would have added 335 buses that never come to 10,102 departures. The late bus is
   kept where nothing is known: a stop planned before the first one listed (`skipsStops`).
+  Compared by the minute (review r1): the timetable gives 18:27 for 18:27:32, and stop 89
+  showed every 101, which leaves at 18:27:00 and does not go there.
+- **Some trips are listed from their middle**, the start at the end (2 in 14 reads, route
+  8B): first and last stops are read by `stop_sequence` (src/api/gtfsRealtime.js).
+- **Days without any bus** (review r1): `gtfs/quiet.json`, the periods without a departure,
+  out of the GTFS. Looking for the landmark over two days, as first thought of, was wrong: a
+  timetable known from the next day on only would have said "no departure" on a day with
+  buses.
 - **Pauses of a feed gone** (5, 10, 30, 60 min) and its message come from the pilot: they
   replace `WITHDRAWN_FEED_MESSAGE` and `FrozenFeedError`.
 - **`update-stops`** keeps the key of every stop of the table, and a platform added to a
@@ -114,11 +122,9 @@
 
 - A restart loses what the scenes were sent and which bus has gone by: a mark may fire
   again, and a bus gone early may come back as "~" until its scheduled time.
-- A day without any bus (December 25, January 1, Good Friday, Easter Sunday) reads
-  "departures unknown" from the last bus of the night until 999 minutes before the first
-  one of the day after, not "no departure": it cannot be told from a timetable not renewed.
-  A landmark looked for over two days would tell them apart (`timetableCovers`, shared
-  code: not done).
+- A day without any bus reads "no departure" as long as gtfs/quiet.json has it: December 25,
+  January 1, March 26 and 28, 2027. After 2027-04-24, the end of that GTFS, such a day reads
+  "departures unknown" until `npm run update-stops` is run again and released.
 - A stop closed by a detour: a bus the feed does not announce yet still shows there as "~",
   until it is announced (hours ahead, most of the time).
 - A bus over 30 minutes late when the integration starts has no planned time (the first
@@ -151,7 +157,7 @@
 
 ## Next
 
-- Mutants: the 326 of `scripts/mutants.json` killed on 2026-12-31; the suite run 20 times
+- Mutants: the 373 of `scripts/mutants.json` killed on 2026-12-31; the suite run 20 times
   under `node:22-alpine` without a failure, `gi ci` green.
 - Verified 2026-12-10: `gi ci` green (Node 24 and 22, Docker, store
   validator), `npm audit --omit=dev` at 0, the 28 mutants of

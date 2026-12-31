@@ -44,6 +44,8 @@ the notes of the version's GitHub Release.
 - A bus ending its trip at the stop was listed as a departure.
 - A timetable that does not answer or does not cover today is said: "(incomplete
   list)", or "departures unknown".
+- The days without any bus (January 1, Good Friday…) read "no departure", not "departures
+  unknown".
 - A bus waiting at a stop, its arrival and its departure listed apart, is shown at the
   time it leaves.
 - The logs hold neither the name of the house nor those of the stops.

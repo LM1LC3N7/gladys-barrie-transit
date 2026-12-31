@@ -38,7 +38,8 @@ Requires Gladys **5.3.0** or later.
 
 ## How it works
 
-- **The stop table** (`gtfs/stops.json`, `gtfs/routes.json`) is generated
+- **The stop table** (`gtfs/stops.json`, `gtfs/routes.json`, and the days without any
+  service, `gtfs/quiet.json`) is generated
   from the City of Barrie static GTFS (`www.myridebarrie.ca/gtfs/google_transit.zip`)
   by `npm run update-stops` and ships with the image. It answers the stop
   search and the "near my home" suggestions without any request. The stop

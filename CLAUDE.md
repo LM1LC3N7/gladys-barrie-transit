@@ -98,6 +98,7 @@ src/devices/outage.js         reads failing in a row: unknown states once, statu
 src/scenes/triggers.js        scene events, computed between two polls of a device
 src/scenes/actions.js         scene actions: a fresh read handed to the scene
 src/widgets/index.js          dashboard widgets
+src/api/quietDays.js          the days without any bus (gtfs/quiet.json), "no departure" for sure
 scripts/update-stops.mjs      generates gtfs/ from the static GTFS (ZIP + CSV, no dependency)
 gtfs/                         the stop table, shipped with the image
 test/                         node:test suites; helpers: fake SDK, fetch stub, GTFS-RT encoder, fixtures
@@ -135,7 +136,8 @@ cards.
   Measured on 2026-12-31: neither `start_time` nor `start_date`; `delay` at some stops
   only; most trips are announced hours ahead, not all; the stops behind the vehicle stay
   listed. Twelve
-  downtown stops (185 to 194, 556, 557) are listed by no trip: a detour, and on 28 passages
+  downtown stops (185 to 194, 556, 557) are listed by no trip, and four more are left out by
+  some routes only (88 by the 100, 89 by the 101, 485 by the 8A, 486 by the 8B): a detour, and on 28 passages
   followed by GPS no bus came nearer than 96 m to a stop its trip left out (within 50 m on
   817 of the 853 passages at a listed stop).
 - **Line status**: `GTFS_ServiceAlerts.pb`, standard GTFS-RT; empty (header
@@ -177,8 +179,16 @@ hour (10 reads, evening of 2026-12-30): the City announces nearly all its trips 
   whichever source shows it, `planned` which of its calls: the scenes follow both.
 - **A scheduled departure is hidden** when its run is cancelled, followed past the
   stop, or was given here a time that is now over (`lastSeen`).
+- **A vehicle knows better than its copy** (`withoutCopies`): some feeds send a trip by its
+  vehicle, late, and again at the schedule, without a `vehicle.id`. For the same trip, stop
+  and `stop_sequence`, the update with a vehicle is the one shown.
 - **The last stop a trip lists is its terminus**, unless the timetable has the trip
-  leave from there.
+  leave from there. First and last are read by `stop_sequence`, not by the order of the feed.
+- **A day without any bus** (`src/api/quietDays.js`): the timetable then says "nothing", as
+  one not renewed. The periods without any departure of the whole network, out of
+  `calendar.txt`, `calendar_dates.txt` and the times (`npm run update-stops`), tell them
+  apart, up to the end of that GTFS only. When the 999 minutes reach into the next day,
+  the timetable must know that day; a run of the feed planned in the period makes it void.
 - **What is unknown is said** (`incomplete`, or an error with a `userMessage`), never
   "no departure": timetable down, run out, not covering today
   (`NETWORK.timetableLandmark` tells it from a quiet stop; not read, it tells nothing),
@@ -186,7 +196,7 @@ hour (10 reads, evening of 2026-12-30): the City announces nearly all its trips 
 - **The sisters share this code.** What differs is in `src/network.js`. Used here:
   `timetableLandmark`, and what a stop missing from a trip means. A trip lists every
   stop it serves, those behind the vehicle too: one left out after the first one listed is
-  not served, a detour (`realtime.listsEveryStop`). One planned before the first one listed
+  not served, a detour (`realtime.listsEveryStop`), its minute included. One planned before the first one listed
   says nothing (`realtime.skipsStops`): the feed rarely gives the delay, and a late bus was
   hidden there.
 

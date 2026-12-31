@@ -79,7 +79,8 @@ from the list, the card says it under the departures.
 - **If the timetable does not answer**, or does not cover today, the tracked
   buses still show, with "(incomplete list)" in the summary. If no tracked bus is
   coming either, the stop says that the departures are unknown, never a wrong "no
-  departure". The timetable is asked again a few minutes later, then ever less often while
+  departure". On the days without any bus (December 25, January 1, Good Friday, Easter
+  Sunday), it does say "no departure". The timetable is asked again a few minutes later, then ever less often while
   the failure lasts (6 hours apart at most). A stop refused while the others are
   answered is asked again after 5 minutes, then 10, 20 and 30.
 - **Main route status**: the service alerts of the City, read every 2
@@ -197,7 +198,7 @@ been read for a while.
 | "(incomplete list)", "The timetable service (Transitous) is not answering" | Nothing to do: the tracked buses still show. The timetable is asked again, ever less often while the failure lasts (6 hours apart at most).                                            |
 | "…has not been updated for … min"                                          | The Barrie feed has stopped: nothing to do, the devices come back with it.                                                                                                             |
 | "The Barrie open data feed is gone", "…refuses the feed"                   | The City moved, withdrew or restricted its feed: watch the updates of this integration.                                                                                                |
-| "The timetable does not cover today" on a holiday                          | No bus runs in Barrie on December 25, January 1, Good Friday and Easter Sunday: the stops then say that the departures are unknown. Nothing to do.                                     |
+| "No departure" (999) at every stop, all day                                | No bus runs in Barrie on December 25, January 1, Good Friday and Easter Sunday. Nothing to do.                                                                                         |
 | A stop stays at 999                                                        | No departure in the next 16 hours, or a route filter matching no route of the stop.                                                                                                    |
 | The "Departure approaching" scene does not start                           | The bus was not tracked live (**~**): use "Departure approaching (choice)" and choose "Also scheduled, not tracked". Or the **Route** is not written as on the board (`8A`, not `8a`). |
 

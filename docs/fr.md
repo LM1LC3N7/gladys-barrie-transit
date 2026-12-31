@@ -86,7 +86,8 @@ passages.
 - **Si les horaires ne répondent pas**, ou ne couvrent pas ce jour, les bus suivis
   restent affichés, avec « (liste incomplète) » dans le résumé. Si aucun bus suivi
   n’arrive non plus, l’arrêt dit que les passages sont inconnus, jamais « aucun
-  passage » à tort. Les horaires sont redemandés quelques minutes plus tard, puis de
+  passage » à tort. Les jours sans aucun bus (25 décembre, 1er janvier, Vendredi saint,
+  dimanche de Pâques), il dit bien « aucun passage ». Les horaires sont redemandés quelques minutes plus tard, puis de
   moins en moins souvent tant que la panne dure (toutes les 6 heures au plus long). Un arrêt
   refusé alors que les autres ont leur réponse est redemandé après 5 minutes, puis 10,
   20 et 30.
@@ -209,7 +210,7 @@ pas été lu depuis un moment.
 | « (liste incomplète) », « Le service d’horaires (Transitous) ne répond pas » | Rien à faire : les bus suivis restent affichés. Les horaires sont redemandés, de moins en moins souvent tant que la panne dure (toutes les 6 heures au plus long).                                                   |
 | « … n’est plus mis à jour depuis … min »                                     | Le flux de Barrie s’est arrêté : rien à faire, les appareils reviennent avec lui.                                                                                                                                    |
 | « Le flux de données ouvertes de Barrie a disparu », « … refuse le flux »    | La Ville a déplacé, retiré ou restreint son flux : suivez les mises à jour de cette intégration.                                                                                                                     |
-| « Les horaires ne couvrent pas ce jour », un jour férié                      | Aucun bus ne roule à Barrie les 25 décembre, 1er janvier, Vendredi saint et dimanche de Pâques : les arrêts disent alors que les passages sont inconnus. Rien à faire.                                               |
+| « Aucun passage » (999) à tous les arrêts, toute la journée                  | Aucun bus ne roule à Barrie les 25 décembre, 1er janvier, Vendredi saint et dimanche de Pâques. Rien à faire.                                                                                                        |
 | Un arrêt reste à 999                                                         | Aucun passage dans les 16 prochaines heures, ou un filtre de lignes qui ne correspond à aucune ligne de l’arrêt.                                                                                                     |
 | La scène « Passage imminent » ne part pas                                    | Le bus n’était pas suivi en direct (**~**) : prenez « Passage imminent (au choix) » et choisissez « Aussi les passages prévus, non suivis ». Ou la **Ligne** n’est pas écrite comme sur le tableau (`8A`, pas `8a`). |
 

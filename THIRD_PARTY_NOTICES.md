@@ -28,7 +28,7 @@ under the Apache License 2.0.
 ## Data
 
 This product includes data derived from the City of Barrie static GTFS
-(gtfs/stops.json, gtfs/routes.json), under the Barrie GTFS Licence:
+(gtfs/stops.json, gtfs/routes.json, gtfs/quiet.json), under the Barrie GTFS Licence:
 https://www.barrie.ca/services-payments/transportation-parking/barrie-transit/barrie-gtfs
 
 The licence grants a non-exclusive, limited and revocable right to use,

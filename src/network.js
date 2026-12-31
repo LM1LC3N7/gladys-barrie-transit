@@ -94,8 +94,8 @@ export const NETWORK = {
    * A stop served every day there is service: never more than 530 minutes without a
    * departure in the GTFS of 2026-12-13 to 2027-04-24, but for its four days without
    * any bus (December 25, January 1, Good Friday, Easter Sunday). When it has none
-   * either, the timetable does not cover today (src/api/transitous.js
-   * `timetableCovers`).
+   * either, the timetable does not cover today, unless gtfs/quiet.json has the day
+   * (src/api/transitous.js `timetableCovers`).
    */
   timetableLandmark: '1',
 
